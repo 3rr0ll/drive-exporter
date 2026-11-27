@@ -31,36 +31,12 @@ class AccessKeyController extends Controller
 
         if ($request->input('access_key') === $validKey) {
             session(['authenticated' => true]);
-            return redirect()->intended('/');
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()
             ->withErrors(['access_key' => 'Invalid access key. Please try again.'])
             ->withInput();
-    }
-
-    /**
-     * Verify an access key via JSON API (e.g. for Postman).
-     */
-    public function verify(Request $request)
-    {
-        $validated = $request->validate([
-            'access_key' => ['required', 'string'],
-        ]);
-
-        $validKey = config('app.access_key');
-
-        if (! empty($validKey) && hash_equals($validKey, $validated['access_key'])) {
-            return response()->json([
-                'authenticated' => true,
-                'message' => 'Access key is valid.',
-            ]);
-        }
-
-        return response()->json([
-            'authenticated' => false,
-            'message' => 'Invalid access key.',
-        ], 401);
     }
 
     /**

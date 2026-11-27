@@ -42,9 +42,12 @@ class GoogleDriveService
     /**
      * Build the Google OAuth consent URL.
      */
-    public function getAuthUrl(): string
+    public function getAuthUrl(string $state): string
     {
-        return $this->makeOAuthClient()->createAuthUrl();
+        $client = $this->makeOAuthClient();
+        $client->setState($state);
+
+        return $client->createAuthUrl();
     }
 
     /**
@@ -359,7 +362,7 @@ class GoogleDriveService
             throw new RuntimeException('GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI must be configured.');
         }
 
-        $client = new Client();
+        $client = new Client;
         $client->setClientId($this->clientId);
         $client->setClientSecret($this->clientSecret);
         $client->setRedirectUri($this->redirectUri);
