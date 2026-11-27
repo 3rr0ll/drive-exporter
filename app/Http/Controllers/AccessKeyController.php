@@ -40,6 +40,30 @@ class AccessKeyController extends Controller
     }
 
     /**
+     * Verify an access key via JSON API (e.g. for Postman).
+     */
+    public function verify(Request $request)
+    {
+        $validated = $request->validate([
+            'access_key' => ['required', 'string'],
+        ]);
+
+        $validKey = config('app.access_key');
+
+        if (! empty($validKey) && hash_equals($validKey, $validated['access_key'])) {
+            return response()->json([
+                'authenticated' => true,
+                'message' => 'Access key is valid.',
+            ]);
+        }
+
+        return response()->json([
+            'authenticated' => false,
+            'message' => 'Invalid access key.',
+        ], 401);
+    }
+
+    /**
      * Log the user out.
      */
     public function logout(Request $request)
