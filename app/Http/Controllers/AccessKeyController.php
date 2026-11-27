@@ -31,7 +31,7 @@ class AccessKeyController extends Controller
 
         if ($request->input('access_key') === $validKey) {
             session(['authenticated' => true]);
-            return redirect()->intended('/');
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()
