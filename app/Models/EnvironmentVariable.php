@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class EnvVariable extends Model
+class EnvironmentVariable extends Model
 {
     protected $table = 'environment_variables';
 
@@ -19,10 +20,22 @@ class EnvVariable extends Model
         'user_id',
     ];
 
+    protected $attributes = ['type' => 'other', 'is_secret' => false, 'is_required' => false];
+
+    protected $hidden = ['value'];
+
     protected $casts = [
-        'is_secret'   => 'boolean',
+        'is_secret' => 'boolean',
         'is_required' => 'boolean',
     ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * Retrieve value by key (like env()).

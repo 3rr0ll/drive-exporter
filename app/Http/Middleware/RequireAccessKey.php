@@ -14,6 +14,10 @@ class RequireAccessKey
     public function handle(Request $request, Closure $next): Response
     {
         if (! session('authenticated')) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Sign in with your access key.'], 401);
+            }
+
             return redirect()->route('login');
         }
 

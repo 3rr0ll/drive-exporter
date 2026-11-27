@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('environment_variables', function (Blueprint $table) {
             $table->id();
 
-            // The .env key name, e.g. ACCESS_KEY, GOOGLE_CLIENT_ID
+            // The .env key name, e.g. ACCESS_KEY, APP_URL
             $table->string('key')->unique()->comment('ENV variable key name');
 
             // The actual value (nullable for secrets that haven't been set yet)
@@ -20,14 +20,14 @@ return new class extends Migration
             // Groups variables for display / filtering in the UI
             $table->enum('type', [
                 'auth',       // Access key, session settings
-                'google_api', // Google OAuth & Drive API credentials
+                'google_api', // Existing integration settings category
                 'app',        // General app settings (name, url, debug)
                 'other',      // Everything else
             ])->default('other')->index()->comment('Variable group / type');
 
             // Which environments this variable applies to
             $table->string('environments')->default('all')
-                  ->comment('Comma-separated env names: local,staging,production or "all"');
+                ->comment('Comma-separated env names: local,staging,production or "all"');
 
             // Human-readable description shown in the UI
             $table->string('note')->nullable()->comment('Description shown in the settings UI');

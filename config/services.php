@@ -35,9 +35,4 @@ return [
         ],
     ],
 
-    'google_drive' => [
-        'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
-        'credentials_path' => env('GOOGLE_SERVICE_ACCOUNT_JSON'),
-    ],
-
 ];
