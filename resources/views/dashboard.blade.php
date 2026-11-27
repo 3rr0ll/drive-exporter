@@ -298,6 +298,7 @@
         </a>
 
         <span class="sidebar-label">Settings</span>
+        <a href="{{ route('settings.drive.index') }}" class="sidebar-link">Google Drive</a>
         <a href="{{ route('settings.env.index') }}" class="sidebar-link">
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
                  viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
