@@ -45,7 +45,7 @@
                         '' => 'All categories',
                         'Daily Spamcheck' => 'Daily Spamcheck',
                         'Marketplace' => 'Marketplace',
-                        'Preparing Domains' => 'Preparing Domains',
+                        'Preparing' => 'Preparing',
                     ]"
                 />
 
