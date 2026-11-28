@@ -22,6 +22,15 @@ class GoogleDriveSearchService
         $this->rootFolderId = $rootFolderId ?? config('services.google_drive.root_folder_id');
     }
 
+    public function sync(): void
+    {
+        if (empty($this->rootFolderId)) {
+            throw new RuntimeException('GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.');
+        }
+
+        $this->ensureSynced((string) $this->rootFolderId);
+    }
+
     public function searchDomains(
         array $domains,
         string $type = 'all',
@@ -42,8 +51,9 @@ class GoogleDriveSearchService
             ->whereIn('domain', $normalizedDomains)
             ->whereIn('type', $typesToScan);
 
-        if ($category !== null && $category !== '') {
-            $query->whereRaw('LOWER(category) = ?', [strtolower($category)]);
+        if ($category !== null && trim($category) !== '') {
+            $normalizedCategory = strtolower(trim($category));
+            $query->whereRaw('LOWER(TRIM(category)) LIKE ?', ['%'.$normalizedCategory.'%']);
         }
 
         $latestFiles = [];
@@ -56,6 +66,7 @@ class GoogleDriveSearchService
                     'datetime' => $row->file_datetime,
                     'file_id' => $row->file_id,
                     'file_name' => $row->file_name,
+                    'file_size' => $row->file_size,
                     'category' => $row->category,
                 ];
             }
@@ -258,6 +269,7 @@ class GoogleDriveSearchService
             'type' => $detectedType,
             'category' => $matchedFolder['category'],
             'file_name' => $file['name'],
+            'file_size' => $file['size'] ?? null,
             'file_date' => $parsed['date'],
             'file_datetime' => $parsed['datetime'],
             'created_at' => $now,
@@ -281,7 +293,7 @@ class GoogleDriveSearchService
         DriveFile::query()->upsert(
             $rows,
             ['file_id'],
-            ['domain', 'type', 'category', 'file_name', 'file_date', 'file_datetime', 'updated_at'],
+            ['domain', 'type', 'category', 'file_name', 'file_size', 'file_date', 'file_datetime', 'updated_at'],
         );
     }
 

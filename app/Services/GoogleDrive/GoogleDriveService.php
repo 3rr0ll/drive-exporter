@@ -39,6 +39,11 @@ class GoogleDriveService
         $this->authService->disconnect();
     }
 
+    public function sync(): void
+    {
+        $this->searchService->sync();
+    }
+
     public function searchDomains(
         array $domains,
         string $type = 'all',
@@ -56,6 +61,16 @@ class GoogleDriveService
         ?string $timezone = null,
     ): array {
         return $this->exportService->exportZip($domains, $type, $status, $category, $timezone);
+    }
+
+    public function prepareStreamDomainsZip(
+        array $domains,
+        string $type = 'all',
+        string $status = 'all',
+        ?string $category = null,
+        ?string $timezone = null,
+    ): array {
+        return $this->exportService->prepareStreamZip($domains, $type, $status, $category, $timezone);
     }
 
     public function parseFilename(string $filename, string $type): ?array
