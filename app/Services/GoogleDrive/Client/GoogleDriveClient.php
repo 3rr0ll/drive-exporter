@@ -166,7 +166,7 @@ class GoogleDriveClient
                         ->get('https://www.googleapis.com/drive/v3/files', [
                             'q' => $q,
                             'pageSize' => 1000,
-                            'fields' => 'nextPageToken, files(id, name, mimeType, parents)',
+                            'fields' => 'nextPageToken, files(id, name, mimeType, parents, size)',
                             'supportsAllDrives' => 'true',
                             'includeItemsFromAllDrives' => 'true',
                         ]);
@@ -177,7 +177,7 @@ class GoogleDriveClient
 
             foreach ($queryBatch as $index => $q) {
                 $response = $responses[(string) $index] ?? null;
-                if ($response === null || ! $response->successful()) {
+                if (! ($response instanceof \Illuminate\Http\Client\Response) || ! $response->successful()) {
                     foreach ($this->listFiles($q) as $item) {
                         if ($onFile !== null) {
                             $onFile($item);
@@ -195,6 +195,7 @@ class GoogleDriveClient
                         'name' => $file['name'],
                         'mimeType' => $file['mimeType'] ?? '',
                         'parents' => $file['parents'] ?? [],
+                        'size' => isset($file['size']) ? (int) $file['size'] : null,
                     ];
 
                     if ($onFile !== null) {
@@ -228,7 +229,7 @@ class GoogleDriveClient
             $params = [
                 'q' => $q,
                 'pageSize' => 1000,
-                'fields' => 'nextPageToken, files(id, name, mimeType, parents)',
+                'fields' => 'nextPageToken, files(id, name, mimeType, parents, size)',
                 'supportsAllDrives' => true,
                 'includeItemsFromAllDrives' => true,
             ];
@@ -244,6 +245,7 @@ class GoogleDriveClient
                     'name' => $file->getName(),
                     'mimeType' => $file->getMimeType(),
                     'parents' => $file->getParents() ?? [],
+                    'size' => $file->getSize() !== null ? (int) $file->getSize() : null,
                 ];
             }
 
@@ -285,6 +287,7 @@ class GoogleDriveClient
                 foreach ($idBatch as $fileId) {
                     $requests[] = $pool->as($fileId)
                         ->withToken((string) $token)
+                        ->retry(2, 200)
                         ->timeout(60)
                         ->get("https://www.googleapis.com/drive/v3/files/{$fileId}", [
                             'alt' => 'media',
@@ -297,7 +300,7 @@ class GoogleDriveClient
 
             foreach ($idBatch as $fileId) {
                 $response = $responses[$fileId] ?? null;
-                if ($response !== null && $response->successful()) {
+                if ($response instanceof \Illuminate\Http\Client\Response && $response->successful()) {
                     $contents[$fileId] = $response->body();
                 }
             }
@@ -327,7 +330,7 @@ class GoogleDriveClient
                 'pageSize' => 1000,
                 'supportsAllDrives' => true,
                 'includeItemsFromAllDrives' => true,
-                'fields' => 'nextPageToken, newStartPageToken, changes(fileId, removed, file(id, name, mimeType, trashed, parents))',
+                'fields' => 'nextPageToken, newStartPageToken, changes(fileId, removed, file(id, name, mimeType, trashed, parents, size))',
             ]);
 
             foreach ($response->getChanges() as $change) {
@@ -341,6 +344,7 @@ class GoogleDriveClient
                         'mimeType' => $file->getMimeType(),
                         'trashed' => (bool) $file->getTrashed(),
                         'parents' => $file->getParents() ?? [],
+                        'size' => $file->getSize() !== null ? (int) $file->getSize() : null,
                     ] : null,
                 ];
             }

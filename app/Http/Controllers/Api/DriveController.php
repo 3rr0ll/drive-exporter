@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DriveController extends Controller
 {
@@ -64,6 +65,51 @@ class DriveController extends Controller
             return response()
                 ->download($export['path'], $export['filename'], ['Content-Type' => 'application/zip'])
                 ->deleteFileAfterSend(true);
+        } catch (RuntimeException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 404);
+        } catch (GoogleServiceException $e) {
+            $status = $e->getCode();
+            $httpStatus = ($status >= 400 && $status < 600) ? $status : 502;
+
+            return response()->json([
+                'message' => 'Failed to export files from Google Drive API.',
+                'errors' => $e->getErrors(),
+            ], $httpStatus);
+        }
+    }
+
+    public function exportStream(Request $request): StreamedResponse|JsonResponse
+    {
+        $validated = $this->validateDomainRequest($request);
+
+        try {
+            $timezone = $validated['timezone'] ?? $request->header('X-Timezone');
+            if ($timezone !== null && ! in_array($timezone, timezone_identifiers_list(), true)) {
+                $timezone = null;
+            }
+
+            $prepared = $this->driveService->prepareStreamDomainsZip(
+                domains: $validated['domains'],
+                type: $validated['type'] ?? 'all',
+                status: $validated['status'] ?? 'all',
+                category: $validated['category'] ?? null,
+                timezone: $timezone,
+            );
+
+            $headers = [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="'.$prepared['filename'].'"',
+                'Cache-Control' => 'no-cache, no-store, must-revalidate',
+                'X-Accel-Buffering' => 'no',
+            ];
+
+            if (! empty($prepared['content_length'])) {
+                $headers['Content-Length'] = (string) $prepared['content_length'];
+            }
+
+            return response()->stream($prepared['stream'], 200, $headers);
         } catch (RuntimeException $e) {
             return response()->json([
                 'message' => $e->getMessage(),

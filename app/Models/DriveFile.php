@@ -12,6 +12,7 @@ class DriveFile extends Model
         'type',
         'category',
         'file_name',
+        'file_size',
         'file_date',
         'file_datetime',
     ];

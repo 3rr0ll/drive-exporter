@@ -13,7 +13,7 @@ Route::post('/logout', [AccessKeyController::class, 'logout'])->name('logout');
 // Protected routes
 Route::middleware(RequireAccessKey::class)->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard'));
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn () => view('pages.dashboard'))->name('dashboard');
 
     Route::get('/settings/env', fn () => redirect()->route('api.v1.environment-variables.index'))->name('settings.env.index');
 
