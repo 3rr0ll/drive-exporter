@@ -4,12 +4,6 @@
     <div class="card w-full">
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border bg-surface">
             <div class="flex flex-wrap items-center gap-2.5">
-                <h1 class="text-sm font-semibold tracking-tight text-ink">Bulk Search</h1>
-                <span class="h-3.5 w-px bg-border"></span>
-                <span class="text-xs font-medium text-ink-muted tabular-nums" x-text="`${total} ${total === 1 ? 'target' : 'targets'}`"></span>
-            </div>
-
-            <div class="flex items-center gap-2">
                 <button
                     type="button"
                     @click="hasSearched = false"
@@ -18,18 +12,101 @@
                     &larr; Edit targets
                 </button>
 
-                <button
-                    type="button"
-                    @click="exportZip"
-                    :disabled="exporting || results.length === 0"
-                    class="btn-primary-inline py-1.5 px-3.5 text-xs"
+                <span class="h-4 w-px bg-border"></span>
+
+                <h1 class="text-sm font-semibold tracking-tight text-ink">Bulk Search</h1>
+                <span
+                    class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-surface-muted border border-border text-ink-muted tabular-nums"
+                    x-text="`${filteredResults.length} / ${total}`"
+                ></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                    <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        x-model="filterQuery"
+                        @input="currentPage = 1"
+                        placeholder="Filter domains..."
+                        aria-label="Filter domains"
+                        class="input-field py-1.5 pl-8 pr-3 text-xs w-48"
+                    >
+                </div>
+
+                <div
+                    x-data="{ open: false }"
+                    @click.outside="open = false"
+                    @keydown.escape.window="open = false"
+                    class="relative"
                 >
-                    <span x-show="!exporting">Export ZIP</span>
-                    <span x-show="exporting" x-cloak class="inline-flex items-center gap-1.5">
-                        <x-ui.spinner class="w-3.5 h-3.5" />
-                        <span>Exporting</span>
-                    </span>
-                </button>
+                    <button
+                        type="button"
+                        @click="open = !open"
+                        :disabled="exporting || results.length === 0"
+                        :aria-expanded="open"
+                        class="btn-primary-inline py-1.5 px-3.5 text-xs"
+                    >
+                        <span x-show="!exporting" class="inline-flex items-center gap-1.5">
+                            <span>Export</span>
+                            <svg
+                                class="w-3.5 h-3.5 transition-transform duration-150"
+                                :class="open ? 'rotate-180' : ''"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </span>
+                        <span x-show="exporting" x-cloak class="inline-flex items-center gap-1.5">
+                            <x-ui.spinner class="w-3.5 h-3.5" />
+                            <span>Exporting</span>
+                        </span>
+                    </button>
+
+                    <div
+                        x-show="open"
+                        x-cloak
+                        class="absolute right-0 top-full mt-1 z-30 w-64 bg-surface border border-border-strong rounded-sm py-1"
+                    >
+                        <button
+                            type="button"
+                            @click="open = false; exportZip('all')"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                        >
+                            All files
+                        </button>
+                        <button
+                            type="button"
+                            @click="open = false; exportZip('both')"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                        >
+                            Domains with Backlinks &amp; Overview only
+                        </button>
+                        <button
+                            type="button"
+                            @click="open = false; exportZip('overview')"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                        >
+                            Overview only
+                        </button>
+                        <button
+                            type="button"
+                            @click="open = false; exportZip('backlinks')"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                        >
+                            Backlinks only
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -45,9 +122,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <template x-if="results.length === 0">
+                    <template x-if="filteredResults.length === 0">
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-xs text-ink-muted">
+                            <td colspan="5" class="py-12 text-center text-xs text-ink-muted">
                                 No matching domains found for the current filters.
                             </td>
                         </tr>
@@ -55,25 +132,32 @@
 
                     <template x-for="(row, index) in paginatedResults" :key="row.domain">
                         <tr>
-                            <td class="text-right text-slate-400 tabular-nums" x-text="pageStart + index + 1"></td>
+                            <td class="text-right text-xs text-slate-400 tabular-nums" x-text="pageStart + index + 1"></td>
                             <td class="font-medium text-ink whitespace-nowrap" x-text="row.domain"></td>
-                            <td class="text-ink-muted font-mono max-w-0 truncate">
+                            <td class="text-xs text-ink-muted">
                                 <template x-if="row.backlinks?.exists">
-                                    <span :title="row.backlinks.file_name" x-text="row.backlinks.file_name"></span>
+                                    <span class="block max-w-[340px] truncate" :title="row.backlinks.file_name" x-text="row.backlinks.file_name"></span>
                                 </template>
                                 <template x-if="!row.backlinks?.exists">
-                                    <span class="text-slate-300 font-sans">&mdash;</span>
+                                    <span class="text-slate-300">&mdash;</span>
                                 </template>
                             </td>
-                            <td class="text-ink-muted font-mono max-w-0 truncate">
+                            <td class="text-xs text-ink-muted">
                                 <template x-if="row.overview?.exists">
-                                    <span :title="row.overview.file_name" x-text="row.overview.file_name"></span>
+                                    <span class="block max-w-[340px] truncate" :title="row.overview.file_name" x-text="row.overview.file_name"></span>
                                 </template>
                                 <template x-if="!row.overview?.exists">
-                                    <span class="text-slate-300 font-sans">&mdash;</span>
+                                    <span class="text-slate-300">&mdash;</span>
                                 </template>
                             </td>
-                            <td class="text-ink-muted whitespace-nowrap" x-text="row.backlinks?.category || row.overview?.category || '—'"></td>
+                            <td class="whitespace-nowrap">
+                                <template x-if="row.backlinks?.category || row.overview?.category">
+                                    <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600" x-text="row.backlinks?.category || row.overview?.category"></span>
+                                </template>
+                                <template x-if="!(row.backlinks?.category || row.overview?.category)">
+                                    <span class="text-slate-300">&mdash;</span>
+                                </template>
+                            </td>
                         </tr>
                     </template>
                 </tbody>
@@ -81,7 +165,7 @@
         </div>
 
         <div
-            x-show="results.length > 0"
+            x-show="filteredResults.length > 0"
             class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-t border-border bg-surface-muted text-xs text-ink-muted"
         >
             <div class="flex items-center gap-2">
@@ -102,7 +186,7 @@
                 />
                 <span>per page</span>
                 <span class="text-border-strong mx-1">|</span>
-                <span class="tabular-nums" x-text="`Showing ${pageStart + 1}–${pageEnd} of ${results.length}`"></span>
+                <span class="tabular-nums" x-text="`Showing ${pageStart + 1}–${pageEnd} of ${filteredResults.length}`"></span>
             </div>
 
             <div class="flex items-center gap-2">

@@ -10,6 +10,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         type: 'all',
         status: 'all',
         category: '',
+        exportOption: 'all',
 
         loading: false,
         exporting: false,
@@ -20,6 +21,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
 
         currentPage: 1,
         perPage: 50,
+        filterQuery: '',
 
         async init() {
             await this.fetchGoogleStatus();
@@ -48,11 +50,17 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             );
         },
 
+        get filteredResults() {
+            const q = this.filterQuery.trim().toLowerCase();
+            if (!q) return this.results;
+            return this.results.filter((row) => row.domain.toLowerCase().includes(q));
+        },
+
         get totalPages() {
-            if (this.results.length === 0) return 1;
+            if (this.filteredResults.length === 0) return 1;
             const size = Number(this.perPage);
             if (!size || size <= 0) return 1;
-            return Math.ceil(this.results.length / size);
+            return Math.ceil(this.filteredResults.length / size);
         },
 
         get pageStart() {
@@ -63,14 +71,14 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
 
         get pageEnd() {
             const size = Number(this.perPage);
-            if (!size || size <= 0) return this.results.length;
-            return Math.min(this.pageStart + size, this.results.length);
+            if (!size || size <= 0) return this.filteredResults.length;
+            return Math.min(this.pageStart + size, this.filteredResults.length);
         },
 
         get paginatedResults() {
             const size = Number(this.perPage);
-            if (!size || size <= 0) return this.results;
-            return this.results.slice(this.pageStart, this.pageEnd);
+            if (!size || size <= 0) return this.filteredResults;
+            return this.filteredResults.slice(this.pageStart, this.pageEnd);
         },
 
         setPerPage(value) {
@@ -141,7 +149,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             }
         },
 
-        exportZip() {
+        exportZip(option = 'all') {
             if (this.exporting || this.domainCount === 0) {
                 return;
             }
@@ -150,10 +158,18 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             this.exporting = true;
 
             try {
+                const optionMap = {
+                    all: { type: 'all', status: 'all' },
+                    both: { type: 'all', status: 'found' },
+                    overview: { type: 'overview', status: 'all' },
+                    backlinks: { type: 'backlinks', status: 'all' },
+                };
+                const { type, status } = optionMap[option] || optionMap.all;
+
                 driveApi.streamZipDownload({
                     domains: this.parsedDomains,
-                    type: this.type,
-                    status: this.status,
+                    type,
+                    status,
                     category: this.category.trim() || null,
                 });
             } catch (err) {
