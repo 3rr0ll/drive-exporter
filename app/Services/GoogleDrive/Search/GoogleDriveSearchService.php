@@ -69,6 +69,7 @@ class GoogleDriveSearchService
         $latestFiles = [];
         foreach ($query->get() as $row) {
             $existing = $latestFiles[$row->domain][$row->type] ?? null;
+
             if ($existing === null || ($row->file_datetime ?? '') > ($existing['datetime'] ?? '')) {
                 $latestFiles[$row->domain][$row->type] = [
                     'exists' => true,
@@ -86,7 +87,6 @@ class GoogleDriveSearchService
         foreach ($normalizedDomains as $domain) {
             $backlinks = $latestFiles[$domain]['backlinks'] ?? $this->emptyFileEntry();
             $overview = $latestFiles[$domain]['overview'] ?? $this->emptyFileEntry();
-
             $domainStatus = $this->resolveDomainStatus($type, $backlinks['exists'], $overview['exists']);
 
             if ($status !== 'all' && $domainStatus !== $status) {

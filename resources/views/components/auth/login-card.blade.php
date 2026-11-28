@@ -3,8 +3,6 @@
     class="w-full max-w-[380px]"
 >
     <div class="card overflow-hidden">
-        <div class="h-1 bg-[#111214]"></div>
-
         <div class="p-7">
             <div class="flex items-center gap-2.5 mb-6">
                 <span class="inline-flex items-center justify-center w-7 h-7 bg-[#111214] text-white rounded-sm text-xs font-bold">D</span>

@@ -12,17 +12,10 @@
                class="inline-flex items-center h-full px-2.5 text-xs font-medium no-underline border-b-2 transition-colors {{ request()->routeIs('dashboard') ? 'border-black text-ink' : 'border-transparent text-ink-muted hover:text-ink' }}">
                 Bulk Search
             </a>
-            <a href="{{ route('settings.env.index') }}"
-               class="inline-flex items-center h-full px-2.5 text-xs font-medium no-underline border-b-2 transition-colors {{ request()->routeIs('settings.env.*') ? 'border-black text-ink' : 'border-transparent text-ink-muted hover:text-ink' }}">
-                Env Variables
+            <a href="{{ route('settings') }}"
+               class="inline-flex items-center h-full px-2.5 text-xs font-medium no-underline border-b-2 transition-colors {{ request()->routeIs('settings*') ? 'border-black text-ink' : 'border-transparent text-ink-muted hover:text-ink' }}">
+                Settings
             </a>
         </div>
-    </div>
-
-    <div class="flex items-center gap-3 text-xs">
-        <a href="{{ route('google.auth') }}" class="btn-secondary no-underline">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Google Drive</span>
-        </a>
     </div>
 </nav>

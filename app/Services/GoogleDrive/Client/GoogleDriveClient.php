@@ -362,6 +362,28 @@ class GoogleDriveClient
         ];
     }
 
+    public function getAboutUser(): ?array
+    {
+        try {
+            $about = $this->getDrive()->about->get([
+                'fields' => 'user(displayName, emailAddress, photoLink)',
+            ]);
+            $user = $about->getUser();
+
+            if ($user === null) {
+                return null;
+            }
+
+            return [
+                'name' => $user->getDisplayName(),
+                'email' => $user->getEmailAddress(),
+                'photo' => $user->getPhotoLink(),
+            ];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public function escapeQueryValue(string $value): string
     {
         return str_replace(['\\', "'"], ['\\\\', "\\'"], $value);

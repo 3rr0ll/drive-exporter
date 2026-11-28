@@ -22,55 +22,52 @@ class GoogleAuthController extends Controller
         return redirect()->away($url);
     }
 
-    public function callback(Request $request): JsonResponse
+    public function callback(Request $request): RedirectResponse
     {
         $expectedState = $request->session()->get('google_oauth_state');
         $state = $request->query('state');
 
         if (! is_string($expectedState) || ! is_string($state) || ! hash_equals($expectedState, $state)) {
-            return response()->json([
-                'connected' => false,
-                'message' => 'Invalid Google OAuth state. Start the connection again.',
-            ], 400);
+            return redirect()
+                ->route('settings', ['tab' => 'google'])
+                ->with('google_error', 'Invalid Google OAuth state. Please try connecting again.');
         }
 
         $request->session()->forget('google_oauth_state');
 
         if ($request->filled('error')) {
-            return response()->json([
-                'connected' => false,
-                'message' => 'Google OAuth authorization was denied or failed.',
-                'error' => $request->query('error'),
-            ], 400);
+            return redirect()
+                ->route('settings', ['tab' => 'google'])
+                ->with('google_error', 'Google OAuth authorization was denied or failed.');
         }
 
         $code = $request->query('code');
         if (! is_string($code) || $code === '') {
-            return response()->json([
-                'connected' => false,
-                'message' => 'Missing authorization code from Google.',
-            ], 400);
+            return redirect()
+                ->route('settings', ['tab' => 'google'])
+                ->with('google_error', 'Missing authorization code from Google.');
         }
 
         try {
             $this->driveService->handleCallback($code);
 
-            return response()->json([
-                'connected' => true,
-                'message' => 'Google Drive connected successfully. You can now call /api/drive/search.',
-            ]);
+            return redirect()
+                ->route('settings', ['tab' => 'google'])
+                ->with('google_status', 'Google Drive connected successfully.');
         } catch (RuntimeException $e) {
-            return response()->json([
-                'connected' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return redirect()
+                ->route('settings', ['tab' => 'google'])
+                ->with('google_error', $e->getMessage());
         }
     }
 
     public function status(): JsonResponse
     {
+        $connected = $this->driveService->isAuthenticated();
+
         return response()->json([
-            'connected' => $this->driveService->isAuthenticated(),
+            'connected' => $connected,
+            'account' => $connected ? $this->driveService->getConnectedAccount() : null,
         ]);
     }
 

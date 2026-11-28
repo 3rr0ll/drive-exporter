@@ -22,20 +22,32 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <div class="relative">
-                    <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                    <input
-                        type="text"
-                        x-model="filterQuery"
-                        @input="currentPage = 1"
-                        placeholder="Filter domains..."
-                        aria-label="Filter domains"
-                        class="input-field py-1.5 pl-8 pr-3 text-xs w-48"
-                    >
-                </div>
+                <x-ui.select
+                    size="sm"
+                    class="w-44"
+                    x-model="tableFilter"
+                    @change="currentPage = 1"
+                    :options="[
+                        'all' => 'All results',
+                        'both' => 'Backlinks & Overview',
+                        'backlinks' => 'Has Backlinks',
+                        'overview' => 'Has Overview',
+                        'missing' => 'Missing',
+                    ]"
+                />
+
+                <x-ui.select
+                    size="sm"
+                    class="w-40"
+                    x-model="tableCategory"
+                    @change="currentPage = 1"
+                    :options="[
+                        '' => 'All categories',
+                        'Daily Spamcheck' => 'Daily Spamcheck',
+                        'Marketplace' => 'Marketplace',
+                        'Preparing Domains' => 'Preparing Domains',
+                    ]"
+                />
 
                 <div
                     x-data="{ open: false }"
@@ -130,13 +142,13 @@
                         </tr>
                     </template>
 
-                    <template x-for="(row, index) in paginatedResults" :key="row.domain">
+                    <template x-for="(row, index) in paginatedResults" :key="`${row.domain}-${row.date || index}`">
                         <tr>
                             <td class="text-right text-xs text-slate-400 tabular-nums" x-text="pageStart + index + 1"></td>
                             <td class="font-medium text-ink whitespace-nowrap" x-text="row.domain"></td>
                             <td class="text-xs text-ink-muted">
                                 <template x-if="row.backlinks?.exists">
-                                    <span class="block max-w-[340px] truncate" :title="row.backlinks.file_name" x-text="row.backlinks.file_name"></span>
+                                    <span class="break-all" x-text="row.backlinks.file_name"></span>
                                 </template>
                                 <template x-if="!row.backlinks?.exists">
                                     <span class="text-slate-300">&mdash;</span>
@@ -144,7 +156,7 @@
                             </td>
                             <td class="text-xs text-ink-muted">
                                 <template x-if="row.overview?.exists">
-                                    <span class="block max-w-[340px] truncate" :title="row.overview.file_name" x-text="row.overview.file_name"></span>
+                                    <span class="break-all" x-text="row.overview.file_name"></span>
                                 </template>
                                 <template x-if="!row.overview?.exists">
                                     <span class="text-slate-300">&mdash;</span>
@@ -152,7 +164,10 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <template x-if="row.backlinks?.category || row.overview?.category">
-                                    <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600" x-text="row.backlinks?.category || row.overview?.category"></span>
+                                    <span
+                                        :class="categoryBadgeClass(row.backlinks?.category || row.overview?.category)"
+                                        x-text="row.backlinks?.category || row.overview?.category"
+                                    ></span>
                                 </template>
                                 <template x-if="!(row.backlinks?.category || row.overview?.category)">
                                     <span class="text-slate-300">&mdash;</span>
