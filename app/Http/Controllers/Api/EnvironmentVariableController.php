@@ -47,6 +47,12 @@ class EnvironmentVariableController extends Controller
 
     public function reveal(EnvironmentVariable $environmentVariable): JsonResponse
     {
+        if ($environmentVariable->type === 'secret') {
+            return response()->json([
+                'message' => 'Secret values cannot be revealed.',
+            ], 403);
+        }
+
         return response()->json(['value' => $this->service->reveal($environmentVariable)])
             ->header('Cache-Control', 'no-store, private');
     }

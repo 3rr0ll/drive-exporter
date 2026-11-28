@@ -3,6 +3,7 @@
 namespace App\Services\GoogleDrive;
 
 use App\Services\GoogleDrive\Auth\GoogleDriveAuthService;
+use App\Services\GoogleDrive\Client\GoogleDriveClient;
 use App\Services\GoogleDrive\Export\GoogleDriveExportService;
 use App\Services\GoogleDrive\Parsers\AhrefsFilenameParser;
 use App\Services\GoogleDrive\Search\GoogleDriveSearchService;
@@ -14,6 +15,7 @@ class GoogleDriveService
         private readonly GoogleDriveSearchService $searchService,
         private readonly GoogleDriveExportService $exportService,
         private readonly AhrefsFilenameParser $parser,
+        private readonly GoogleDriveClient $client,
     ) {}
 
     /**
@@ -32,6 +34,15 @@ class GoogleDriveService
     public function isAuthenticated(): bool
     {
         return $this->authService->isAuthenticated();
+    }
+
+    public function getConnectedAccount(): ?array
+    {
+        if (! $this->isAuthenticated()) {
+            return null;
+        }
+
+        return $this->client->getAboutUser();
     }
 
     public function disconnect(): void

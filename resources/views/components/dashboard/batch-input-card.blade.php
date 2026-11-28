@@ -19,7 +19,7 @@
                 rows="8"
                 x-model="domainsText"
                 :disabled="loading"
-                placeholder="Enter domains separated by a new line&#10;example.com&#10;ahrefs.com"
+                placeholder="Enter domains separated by a new line&#10;example.com"
                 class="input-field font-mono text-xs leading-relaxed resize-y"
             ></textarea>
 

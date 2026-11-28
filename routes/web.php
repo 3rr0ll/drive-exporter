@@ -15,7 +15,8 @@ Route::middleware(RequireAccessKey::class)->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard'));
     Route::get('/dashboard', fn () => view('pages.dashboard'))->name('dashboard');
 
-    Route::get('/settings/env', fn () => redirect()->route('api.v1.environment-variables.index'))->name('settings.env.index');
+    Route::get('/settings', fn () => view('pages.settings'))->name('settings');
+    Route::get('/settings/env', fn () => redirect()->route('settings'))->name('settings.env.index');
 
     Route::get('/google/auth', [GoogleAuthController::class, 'redirect'])->name('google.auth');
     Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');

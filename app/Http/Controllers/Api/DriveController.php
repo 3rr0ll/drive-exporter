@@ -35,19 +35,21 @@ class DriveController extends Controller
                 dateTo: $validated['date_to'] ?? null,
             );
 
-            $page = (int) ($validated['page'] ?? 1);
-            $perPage = (int) ($validated['per_page'] ?? 25);
-            $lastPage = max(1, (int) ceil($result['total'] / $perPage));
+            if (isset($validated['page']) || isset($validated['per_page'])) {
+                $page = (int) ($validated['page'] ?? 1);
+                $perPage = (int) ($validated['per_page'] ?? 25);
+                $lastPage = max(1, (int) ceil($result['total'] / $perPage));
 
-            $result['results'] = $page <= $lastPage
-                ? array_slice($result['results'], ($page - 1) * $perPage, $perPage)
-                : [];
-            $result['pagination'] = [
-                'current_page' => $page,
-                'per_page' => $perPage,
-                'last_page' => $lastPage,
-                'has_more_pages' => $page < $lastPage,
-            ];
+                $result['results'] = $page <= $lastPage
+                    ? array_slice($result['results'], ($page - 1) * $perPage, $perPage)
+                    : [];
+                $result['pagination'] = [
+                    'current_page' => $page,
+                    'per_page' => $perPage,
+                    'last_page' => $lastPage,
+                    'has_more_pages' => $page < $lastPage,
+                ];
+            }
 
             return response()->json($result);
         } catch (RuntimeException $e) {
@@ -101,10 +103,6 @@ class DriveController extends Controller
         }
     }
 
-    /**
-     * @param  array<string, list<string>>  $additionalRules
-     */
-    private function validateDomainRequest(Request $request, array $additionalRules = []): array
     public function exportStream(Request $request): StreamedResponse|JsonResponse
     {
         $validated = $this->validateDomainRequest($request);
@@ -150,7 +148,10 @@ class DriveController extends Controller
         }
     }
 
-    private function validateDomainRequest(Request $request): array
+    /**
+     * @param  array<string, list<string>>  $additionalRules
+     */
+    private function validateDomainRequest(Request $request, array $additionalRules = []): array
     {
         $rawDomains = $request->input('domains');
         if (is_string($rawDomains)) {

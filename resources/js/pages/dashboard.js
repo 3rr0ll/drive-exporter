@@ -21,7 +21,8 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
 
         currentPage: 1,
         perPage: 50,
-        filterQuery: '',
+        tableFilter: 'all',
+        tableCategory: '',
 
         async init() {
             await this.fetchGoogleStatus();
@@ -51,9 +52,34 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         },
 
         get filteredResults() {
-            const q = this.filterQuery.trim().toLowerCase();
-            if (!q) return this.results;
-            return this.results.filter((row) => row.domain.toLowerCase().includes(q));
+            const cat = this.tableCategory.trim().toLowerCase();
+
+            return this.results.filter((row) => {
+                const hasBacklinks = Boolean(row.backlinks?.exists);
+                const hasOverview = Boolean(row.overview?.exists);
+
+                if (this.tableFilter === 'both' && !(hasBacklinks && hasOverview)) {
+                    return false;
+                }
+                if (this.tableFilter === 'backlinks' && !hasBacklinks) {
+                    return false;
+                }
+                if (this.tableFilter === 'overview' && !hasOverview) {
+                    return false;
+                }
+                if (this.tableFilter === 'missing' && (hasBacklinks || hasOverview)) {
+                    return false;
+                }
+
+                if (cat) {
+                    const rowCat = (row.backlinks?.category || row.overview?.category || '').toLowerCase();
+                    if (!rowCat.includes(cat)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
         },
 
         get totalPages() {
@@ -96,6 +122,14 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             if (this.currentPage < this.totalPages) {
                 this.currentPage++;
             }
+        },
+
+        categoryBadgeClass(category) {
+            const normalized = String(category || '').trim().toLowerCase();
+            if (normalized.includes('spam')) return 'badge-category-spamcheck';
+            if (normalized.includes('market')) return 'badge-category-marketplace';
+            if (normalized.includes('prepar')) return 'badge-category-preparing';
+            return 'badge-category-default';
         },
 
         async fetchGoogleStatus() {

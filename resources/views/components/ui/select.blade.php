@@ -6,8 +6,12 @@
 ])
 
 @php
-    $buttonPadding = $size === 'sm' ? 'py-1 pl-2.5 pr-7 text-xs' : 'py-2 pl-3 pr-9 text-sm';
-    $itemPadding = $size === 'sm' ? 'py-1.5 px-2.5 text-xs' : 'py-2 px-3 text-sm';
+    $buttonPadding = match ($size) {
+        'sm' => 'py-1 pl-2.5 pr-7 text-xs',
+        'xs' => 'py-2 pl-3 pr-9 text-xs',
+        default => 'py-2 pl-3 pr-9 text-sm',
+    };
+    $itemPadding = in_array($size, ['sm', 'xs'], true) ? 'py-1.5 px-2.5 text-xs' : 'py-2 px-3 text-sm';
     $menuPosition = $direction === 'up' ? 'bottom-full mb-1' : 'top-full mt-1';
 @endphp
 

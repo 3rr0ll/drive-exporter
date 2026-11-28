@@ -14,5 +14,7 @@
     <main class="flex-1 px-6 py-5 overflow-y-auto">
         @yield('content')
     </main>
+
+    <x-global.toast />
 </body>
 </html>
