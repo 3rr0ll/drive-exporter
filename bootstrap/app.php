@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trimStrings(except: ['value']);
+        $middleware->validateCsrfTokens(except: ['api/*']);
         $middleware->prependToPriorityList(SubstituteBindings::class, RequireAccessKey::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Services\GoogleDriveService;
+use App\Services\GoogleDrive\GoogleDriveService;
 use Mockery;
 use Tests\TestCase;
 

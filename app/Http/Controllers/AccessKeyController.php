@@ -31,7 +31,22 @@ class AccessKeyController extends Controller
 
         if ($request->input('access_key') === $validKey) {
             session(['authenticated' => true]);
+
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'authenticated' => true,
+                    'message' => 'Login successful.',
+                ]);
+            }
+
             return redirect()->intended(route('dashboard'));
+        }
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'authenticated' => false,
+                'message' => 'Invalid access key. Please try again.',
+            ], 401);
         }
 
         return back()
@@ -45,6 +60,14 @@ class AccessKeyController extends Controller
     public function logout(Request $request)
     {
         $request->session()->forget('authenticated');
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'authenticated' => false,
+                'message' => 'Logged out.',
+            ]);
+        }
+
         return redirect()->route('login');
     }
 }
