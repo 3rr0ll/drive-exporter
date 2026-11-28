@@ -6,9 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — {{ config('app.name', 'Drive Exporter') }}</title>
 
+    <script>
+        (function () {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-app-bg text-slate-900 min-h-screen flex flex-col antialiased">
+<body class="bg-app-bg text-ink min-h-screen flex flex-col antialiased">
     <x-global.navbar />
 
     <main class="flex-1 px-6 py-5 overflow-y-auto">
