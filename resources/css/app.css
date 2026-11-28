@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -16,6 +18,16 @@
 }
 
 @layer base {
+    .dark {
+        --color-app-bg: #0a0a0a;
+        --color-surface: #111111;
+        --color-surface-muted: #181818;
+        --color-border: #262626;
+        --color-border-strong: #333333;
+        --color-ink: #ededed;
+        --color-ink-muted: #888888;
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -35,55 +47,55 @@
     }
 
     .input-field {
-        @apply w-full px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-black disabled:opacity-60 transition-colors;
+        @apply w-full px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-500 focus:border-black dark:focus:border-white disabled:opacity-60 transition-colors;
     }
 
     .select-field {
-        @apply px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none hover:border-slate-400 focus:border-black disabled:opacity-60 transition-colors;
+        @apply px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none hover:border-slate-400 dark:hover:border-slate-500 focus:border-black dark:focus:border-white disabled:opacity-60 transition-colors;
     }
 
     .input-error {
-        @apply mt-2 text-xs text-red-600;
+        @apply mt-2 text-xs text-red-600 dark:text-red-400;
     }
 
     .btn-primary {
-        @apply w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+        @apply w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-white/80 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
     }
 
     .btn-primary-inline {
-        @apply inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-white/80 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
     }
 
     .btn-secondary {
-        @apply inline-flex items-center justify-center gap-1.5 py-1.5 px-3 bg-surface hover:bg-surface-muted border border-border-strong hover:border-slate-400 disabled:opacity-50 disabled:cursor-not-allowed text-ink text-xs font-medium rounded-sm transition-colors cursor-pointer;
+        @apply inline-flex items-center justify-center gap-1.5 py-1.5 px-3 bg-surface hover:bg-surface-muted border border-border-strong hover:border-slate-400 dark:hover:border-slate-500 disabled:opacity-50 disabled:cursor-not-allowed text-ink text-xs font-medium rounded-sm transition-colors cursor-pointer;
     }
 
     .badge-found {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 tabular-nums;
     }
 
     .badge-partial {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200 tabular-nums;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 tabular-nums;
     }
 
     .badge-missing {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 tabular-nums;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50 tabular-nums;
     }
 
     .badge-category-spamcheck {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-sky-50 text-sky-700 border border-sky-200;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30;
     }
 
     .badge-category-marketplace {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30;
     }
 
     .badge-category-preparing {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
     }
 
     .badge-category-default {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200;
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50;
     }
 
     .data-table {
@@ -91,7 +103,7 @@
     }
 
     .data-table thead tr {
-        @apply border-b border-border bg-[#f8f9fa] text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
+        @apply border-b border-border bg-surface-muted text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
     }
 
     .data-table th {
@@ -99,11 +111,11 @@
     }
 
     .data-table tbody {
-        @apply divide-y divide-slate-200/80 bg-surface;
+        @apply divide-y divide-border/70 bg-surface;
     }
 
     .data-table tbody tr {
-        @apply hover:bg-[#f8f9fa] transition-colors;
+        @apply hover:bg-surface-muted/70 transition-colors;
     }
 
     .data-table td {

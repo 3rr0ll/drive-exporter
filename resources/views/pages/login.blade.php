@@ -6,9 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Access Key Login — {{ config('app.name', 'Drive Exporter') }}</title>
 
+    <script>
+        (function () {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-app-bg text-slate-900 min-h-screen flex items-center justify-center p-4 antialiased">
+<body class="bg-app-bg text-ink min-h-screen flex items-center justify-center p-4 antialiased">
     <x-auth.login-card />
 </body>
 </html>
