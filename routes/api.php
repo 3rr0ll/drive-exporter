@@ -1,10 +1,16 @@
 <?php
 
+use App\Http\Controllers\AccessKeyController;
 use App\Http\Controllers\Api\EnvironmentVariableController;
-use App\Http\Controllers\DriveController;
+use App\Http\Controllers\Api\DriveController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Middleware\RequireAccessKey;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['web'])->group(function (): void {
+    Route::post('/login', [AccessKeyController::class, 'login'])->name('api.login');
+    Route::post('/logout', [AccessKeyController::class, 'logout'])->name('api.logout');
+});
 
 Route::middleware(['web', RequireAccessKey::class])
     ->prefix('v1/environment-variables')
@@ -23,4 +29,5 @@ Route::middleware(['web', RequireAccessKey::class])->group(function (): void {
     Route::get('/google/status', [GoogleAuthController::class, 'status'])->name('api.google.status');
     Route::post('/google/disconnect', [GoogleAuthController::class, 'disconnect'])->name('api.google.disconnect');
     Route::match(['get', 'post'], '/drive/search', [DriveController::class, 'search'])->name('api.drive.search');
+    Route::match(['get', 'post'], '/drive/export', [DriveController::class, 'export'])->name('api.drive.export');
 });

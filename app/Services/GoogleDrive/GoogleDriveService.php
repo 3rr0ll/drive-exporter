@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Services\GoogleDrive;
+
+use App\Services\GoogleDrive\Auth\GoogleDriveAuthService;
+use App\Services\GoogleDrive\Export\GoogleDriveExportService;
+use App\Services\GoogleDrive\Parsers\AhrefsFilenameParser;
+use App\Services\GoogleDrive\Search\GoogleDriveSearchService;
+
+class GoogleDriveService
+{
+    public function __construct(
+        private readonly GoogleDriveAuthService $authService,
+        private readonly GoogleDriveSearchService $searchService,
+        private readonly GoogleDriveExportService $exportService,
+        private readonly AhrefsFilenameParser $parser,
+    ) {}
+
+    /**
+     * Build the Google OAuth consent URL.
+     */
+    public function getAuthUrl(string $state): string
+    {
+        return $this->authService->getAuthUrl($state);
+    }
+
+    public function handleCallback(string $code): array
+    {
+        return $this->authService->handleCallback($code);
+    }
+
+    public function isAuthenticated(): bool
+    {
+        return $this->authService->isAuthenticated();
+    }
+
+    public function disconnect(): void
+    {
+        $this->authService->disconnect();
+    }
+
+    public function searchDomains(
+        array $domains,
+        string $type = 'all',
+        string $status = 'all',
+        ?string $category = null,
+    ): array {
+        return $this->searchService->searchDomains($domains, $type, $status, $category);
+    }
+
+    public function exportDomainsZip(
+        array $domains,
+        string $type = 'all',
+        string $status = 'all',
+        ?string $category = null,
+        ?string $timezone = null,
+    ): array {
+        return $this->exportService->exportZip($domains, $type, $status, $category, $timezone);
+    }
+
+    public function parseFilename(string $filename, string $type): ?array
+    {
+        return $this->parser->parse($filename, $type);
+    }
+}
