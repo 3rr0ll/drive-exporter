@@ -71,26 +71,26 @@
     }
 
     .data-table {
-        @apply w-full text-left border-collapse text-xs;
+        @apply w-full text-left border-collapse text-[13px];
     }
 
     .data-table thead tr {
-        @apply border-b border-border bg-surface-muted text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
+        @apply border-b border-border bg-[#f8f9fa] text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
     }
 
     .data-table th {
-        @apply py-2 px-3 border-r border-border/70 last:border-r-0;
+        @apply py-2.5 px-4 font-semibold;
     }
 
     .data-table tbody {
-        @apply divide-y divide-border/70 bg-surface;
+        @apply divide-y divide-slate-200/80 bg-surface;
     }
 
     .data-table tbody tr {
-        @apply hover:bg-[#f9fafb] transition-colors;
+        @apply hover:bg-[#f8f9fa] transition-colors;
     }
 
     .data-table td {
-        @apply py-1.5 px-3 border-r border-slate-100 last:border-r-0;
+        @apply py-2.5 px-4 align-middle;
     }
 }
