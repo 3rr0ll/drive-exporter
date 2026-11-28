@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccessKeyController;
-use App\Http\Controllers\Api\EnvironmentVariableController;
 use App\Http\Controllers\Api\DriveController;
+use App\Http\Controllers\Api\EnvironmentVariableController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Middleware\RequireAccessKey;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +13,7 @@ Route::middleware(['web'])->group(function (): void {
 });
 
 Route::middleware(['web', RequireAccessKey::class])
-    ->prefix('v1/environment-variables')
+    ->prefix('environment-variables')
     ->name('api.v1.environment-variables.')
     ->controller(EnvironmentVariableController::class)
     ->group(function (): void {

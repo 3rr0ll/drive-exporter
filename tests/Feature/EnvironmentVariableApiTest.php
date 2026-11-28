@@ -11,7 +11,7 @@ class EnvironmentVariableApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const URL = '/api/v1/environment-variables';
+    private const URL = '/api/environment-variables';
 
     public function test_api_requires_the_access_key_session_before_looking_up_a_record(): void
     {
