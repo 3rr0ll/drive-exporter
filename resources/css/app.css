@@ -4,6 +4,93 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-app-bg: #ebecee;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f6f7f8;
+    --color-border: #d5d7dc;
+    --color-border-strong: #c2c6ce;
+    --color-ink: #111827;
+    --color-ink-muted: #525866;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    body {
+        @apply bg-app-bg text-ink antialiased;
+    }
+}
+
+@layer components {
+    .card {
+        @apply bg-surface border border-border rounded-none;
+    }
+
+    .input-label {
+        @apply block text-xs font-medium text-ink mb-1.5;
+    }
+
+    .input-field {
+        @apply w-full px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-black disabled:opacity-60 transition-colors;
+    }
+
+    .select-field {
+        @apply px-3 py-2 rounded-sm border border-border-strong bg-surface text-ink text-sm outline-none hover:border-slate-400 focus:border-black disabled:opacity-60 transition-colors;
+    }
+
+    .input-error {
+        @apply mt-2 text-xs text-red-600;
+    }
+
+    .btn-primary {
+        @apply w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+    }
+
+    .btn-primary-inline {
+        @apply inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-1.5 py-1.5 px-3 bg-surface hover:bg-surface-muted border border-border-strong hover:border-slate-400 disabled:opacity-50 disabled:cursor-not-allowed text-ink text-xs font-medium rounded-sm transition-colors cursor-pointer;
+    }
+
+    .badge-found {
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums;
+    }
+
+    .badge-partial {
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200 tabular-nums;
+    }
+
+    .badge-missing {
+        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 tabular-nums;
+    }
+
+    .data-table {
+        @apply w-full text-left border-collapse text-xs;
+    }
+
+    .data-table thead tr {
+        @apply border-b border-border bg-surface-muted text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
+    }
+
+    .data-table th {
+        @apply py-2 px-3 border-r border-border/70 last:border-r-0;
+    }
+
+    .data-table tbody {
+        @apply divide-y divide-border/70 bg-surface;
+    }
+
+    .data-table tbody tr {
+        @apply hover:bg-[#f9fafb] transition-colors;
+    }
+
+    .data-table td {
+        @apply py-1.5 px-3 border-r border-slate-100 last:border-r-0;
+    }
 }

@@ -30,4 +30,5 @@ Route::middleware(['web', RequireAccessKey::class])->group(function (): void {
     Route::post('/google/disconnect', [GoogleAuthController::class, 'disconnect'])->name('api.google.disconnect');
     Route::match(['get', 'post'], '/drive/search', [DriveController::class, 'search'])->name('api.drive.search');
     Route::match(['get', 'post'], '/drive/export', [DriveController::class, 'export'])->name('api.drive.export');
+    Route::post('/drive/export/stream', [DriveController::class, 'exportStream'])->name('api.drive.export.stream');
 });
