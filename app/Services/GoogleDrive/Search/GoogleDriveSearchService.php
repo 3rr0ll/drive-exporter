@@ -27,6 +27,8 @@ class GoogleDriveSearchService
         string $type = 'all',
         string $status = 'all',
         ?string $category = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null,
     ): array {
         if (empty($this->rootFolderId)) {
             throw new RuntimeException('GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.');
@@ -44,6 +46,14 @@ class GoogleDriveSearchService
 
         if ($category !== null && $category !== '') {
             $query->whereRaw('LOWER(category) = ?', [strtolower($category)]);
+        }
+
+        if ($dateFrom !== null) {
+            $query->where('file_date', '>=', $dateFrom);
+        }
+
+        if ($dateTo !== null) {
+            $query->where('file_date', '<=', $dateTo);
         }
 
         $latestFiles = [];
@@ -94,6 +104,8 @@ class GoogleDriveSearchService
                 'type' => $type,
                 'status' => $status,
                 'category' => $category !== '' ? $category : null,
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
             ],
             'results' => $results,
         ];
@@ -182,6 +194,7 @@ class GoogleDriveSearchService
                     unset($folderMap[$fileId]);
                     $folderMapChanged = true;
                 }
+
                 continue;
             }
 
@@ -196,6 +209,7 @@ class GoogleDriveSearchService
                     ];
                     $folderMapChanged = true;
                 }
+
                 continue;
             }
 

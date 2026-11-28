@@ -44,8 +44,10 @@ class GoogleDriveService
         string $type = 'all',
         string $status = 'all',
         ?string $category = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null,
     ): array {
-        return $this->searchService->searchDomains($domains, $type, $status, $category);
+        return $this->searchService->searchDomains($domains, $type, $status, $category, $dateFrom, $dateTo);
     }
 
     public function exportDomainsZip(

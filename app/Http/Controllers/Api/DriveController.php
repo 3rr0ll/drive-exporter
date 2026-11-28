@@ -17,7 +17,12 @@ class DriveController extends Controller
 
     public function search(Request $request): JsonResponse
     {
-        $validated = $this->validateDomainRequest($request);
+        $validated = $this->validateDomainRequest($request, [
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['bail', 'nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
 
         try {
             $result = $this->driveService->searchDomains(
@@ -25,7 +30,23 @@ class DriveController extends Controller
                 type: $validated['type'] ?? 'all',
                 status: $validated['status'] ?? 'all',
                 category: $validated['category'] ?? null,
+                dateFrom: $validated['date_from'] ?? null,
+                dateTo: $validated['date_to'] ?? null,
             );
+
+            $page = (int) ($validated['page'] ?? 1);
+            $perPage = (int) ($validated['per_page'] ?? 25);
+            $lastPage = max(1, (int) ceil($result['total'] / $perPage));
+
+            $result['results'] = $page <= $lastPage
+                ? array_slice($result['results'], ($page - 1) * $perPage, $perPage)
+                : [];
+            $result['pagination'] = [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => $lastPage,
+                'has_more_pages' => $page < $lastPage,
+            ];
 
             return response()->json($result);
         } catch (RuntimeException $e) {
@@ -79,7 +100,10 @@ class DriveController extends Controller
         }
     }
 
-    private function validateDomainRequest(Request $request): array
+    /**
+     * @param  array<string, list<string>>  $additionalRules
+     */
+    private function validateDomainRequest(Request $request, array $additionalRules = []): array
     {
         $rawDomains = $request->input('domains');
         if (is_string($rawDomains)) {
@@ -94,6 +118,7 @@ class DriveController extends Controller
             'status' => ['nullable', 'string', Rule::in(['all', 'found', 'partial', 'missing'])],
             'category' => ['nullable', 'string', 'max:100'],
             'timezone' => ['nullable', 'string', 'timezone:all'],
+            ...$additionalRules,
         ]);
     }
 }
