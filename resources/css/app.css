@@ -59,11 +59,11 @@
     }
 
     .btn-primary {
-        @apply w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-white/80 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+        @apply w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-border-strong dark:hover:border-neutral-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
     }
 
     .btn-primary-inline {
-        @apply inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-white/80 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
+        @apply inline-flex items-center justify-center gap-2 py-2 px-4 bg-[#111111] hover:bg-neutral-800 border border-transparent dark:bg-[#0a0a0a] dark:hover:bg-[#1a1a1a] dark:text-white dark:border-border-strong dark:hover:border-neutral-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-sm transition-colors cursor-pointer;
     }
 
     .btn-secondary {
@@ -82,20 +82,8 @@
         @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50 tabular-nums;
     }
 
-    .badge-category-spamcheck {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30;
-    }
-
-    .badge-category-marketplace {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30;
-    }
-
-    .badge-category-preparing {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30;
-    }
-
-    .badge-category-default {
-        @apply inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/50;
+    .badge-category {
+        @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded-sm bg-surface-muted border border-border text-ink;
     }
 
     .data-table {
@@ -103,22 +91,22 @@
     }
 
     .data-table thead tr {
-        @apply border-b border-border bg-surface-muted text-[11px] font-semibold text-ink-muted uppercase tracking-wider;
+        @apply border-b border-border bg-surface-muted text-[11px] font-medium text-ink-muted uppercase tracking-wider;
     }
 
     .data-table th {
-        @apply py-2.5 px-4 font-semibold;
+        @apply sticky top-0 z-10 bg-surface-muted border-b border-border py-2.5 px-5 font-medium whitespace-nowrap;
     }
 
     .data-table tbody {
-        @apply divide-y divide-border/70 bg-surface;
+        @apply divide-y divide-border/60 bg-surface;
     }
 
     .data-table tbody tr {
-        @apply hover:bg-surface-muted/70 transition-colors;
+        @apply even:bg-surface-muted/35 hover:bg-surface-muted/80 transition-colors;
     }
 
     .data-table td {
-        @apply py-2.5 px-4 align-middle;
+        @apply py-2.5 px-5 align-middle;
     }
 }

@@ -69,7 +69,7 @@
                 type="button"
                 @click="select(optValue)"
                 class="w-full flex items-center justify-between gap-2 text-left transition-colors cursor-pointer {{ $itemPadding }}"
-                :class="String(value) === String(optValue) ? 'bg-surface-muted font-medium text-ink' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
+                :class="String(value) === String(optValue) ? 'bg-surface-muted dark:bg-neutral-800 font-medium text-ink' : 'text-ink-muted hover:bg-surface-muted dark:hover:bg-neutral-800 hover:text-ink'"
             >
                 <span class="truncate" x-text="optLabel"></span>
                 <svg

@@ -23,6 +23,8 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         perPage: 50,
         tableFilter: 'all',
         tableCategory: '',
+        sortBy: '',
+        sortDir: 'asc',
 
         async init() {
             await this.fetchGoogleStatus();
@@ -61,6 +63,9 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
                 if (this.tableFilter === 'both' && !(hasBacklinks && hasOverview)) {
                     return false;
                 }
+                if (this.tableFilter === 'partial' && hasBacklinks === hasOverview) {
+                    return false;
+                }
                 if (this.tableFilter === 'backlinks' && !hasBacklinks) {
                     return false;
                 }
@@ -82,11 +87,45 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             });
         },
 
+        get sortedResults() {
+            if (!this.sortBy) {
+                return this.filteredResults;
+            }
+
+            const dir = this.sortDir === 'desc' ? -1 : 1;
+            const getValue = (row) => {
+                if (this.sortBy === 'domain') return (row.domain || '').toLowerCase();
+                if (this.sortBy === 'category') return (row.backlinks?.category || row.overview?.category || '').toLowerCase();
+                if (this.sortBy === 'overview') return (row.overview?.exists ? row.overview.file_name : '').toLowerCase();
+                if (this.sortBy === 'backlinks') return (row.backlinks?.exists ? row.backlinks.file_name : '').toLowerCase();
+                return '';
+            };
+
+            return [...this.filteredResults].sort((a, b) => {
+                const va = getValue(a);
+                const vb = getValue(b);
+                if (!va && !vb) return 0;
+                if (!va) return 1;
+                if (!vb) return -1;
+                return va.localeCompare(vb) * dir;
+            });
+        },
+
+        toggleSort(column) {
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.sortBy = column;
+                this.sortDir = 'asc';
+            }
+            this.currentPage = 1;
+        },
+
         get totalPages() {
-            if (this.filteredResults.length === 0) return 1;
+            if (this.sortedResults.length === 0) return 1;
             const size = Number(this.perPage);
             if (!size || size <= 0) return 1;
-            return Math.ceil(this.filteredResults.length / size);
+            return Math.ceil(this.sortedResults.length / size);
         },
 
         get pageStart() {
@@ -97,14 +136,14 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
 
         get pageEnd() {
             const size = Number(this.perPage);
-            if (!size || size <= 0) return this.filteredResults.length;
-            return Math.min(this.pageStart + size, this.filteredResults.length);
+            if (!size || size <= 0) return this.sortedResults.length;
+            return Math.min(this.pageStart + size, this.sortedResults.length);
         },
 
         get paginatedResults() {
             const size = Number(this.perPage);
-            if (!size || size <= 0) return this.filteredResults;
-            return this.filteredResults.slice(this.pageStart, this.pageEnd);
+            if (!size || size <= 0) return this.sortedResults;
+            return this.sortedResults.slice(this.pageStart, this.pageEnd);
         },
 
         setPerPage(value) {
@@ -124,12 +163,12 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             }
         },
 
-        categoryBadgeClass(category) {
+        categoryDotClass(category) {
             const normalized = String(category || '').trim().toLowerCase();
-            if (normalized.includes('spam')) return 'badge-category-spamcheck';
-            if (normalized.includes('market')) return 'badge-category-marketplace';
-            if (normalized.includes('prepar')) return 'badge-category-preparing';
-            return 'badge-category-default';
+            if (normalized.includes('spam')) return 'bg-blue-500';
+            if (normalized.includes('market')) return 'bg-emerald-500';
+            if (normalized.includes('prepar')) return 'bg-amber-500';
+            return 'bg-neutral-400';
         },
 
         async fetchGoogleStatus() {

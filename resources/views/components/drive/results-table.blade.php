@@ -2,19 +2,9 @@
     <p x-show="error" x-cloak x-text="error" class="input-error mb-3"></p>
 
     <div class="card w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border bg-surface">
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button
-                    type="button"
-                    @click="hasSearched = false"
-                    class="btn-secondary"
-                >
-                    &larr; Edit targets
-                </button>
-
-                <span class="h-4 w-px bg-border"></span>
-
-                <h1 class="text-sm font-semibold tracking-tight text-ink">Bulk Search</h1>
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-border bg-surface">
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-sm font-semibold tracking-tight text-ink">Results</h1>
                 <span
                     class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-sm bg-surface-muted border border-border text-ink-muted tabular-nums"
                     x-text="`${filteredResults.length} / ${total}`"
@@ -30,6 +20,7 @@
                     :options="[
                         'all' => 'All results',
                         'both' => 'Backlinks & Overview',
+                        'partial' => 'Partial',
                         'backlinks' => 'Has Backlinks',
                         'overview' => 'Has Overview',
                         'missing' => 'Missing',
@@ -48,6 +39,16 @@
                         'Preparing' => 'Preparing',
                     ]"
                 />
+
+                <span class="hidden sm:inline-block h-4 w-px bg-border mx-0.5"></span>
+
+                <button
+                    type="button"
+                    @click="clear"
+                    class="btn-secondary py-1.5 px-3 text-xs"
+                >
+                    Make another search
+                </button>
 
                 <div
                     x-data="{ open: false }"
@@ -92,28 +93,28 @@
                         <button
                             type="button"
                             @click="open = false; exportZip('all')"
-                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                         >
                             All files
                         </button>
                         <button
                             type="button"
                             @click="open = false; exportZip('both')"
-                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                         >
                             Domains with Backlinks &amp; Overview only
                         </button>
                         <button
                             type="button"
                             @click="open = false; exportZip('overview')"
-                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                         >
                             Overview only
                         </button>
                         <button
                             type="button"
                             @click="open = false; exportZip('backlinks')"
-                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                            class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                         >
                             Backlinks only
                         </button>
@@ -122,15 +123,35 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-14rem)]">
             <table class="data-table">
                 <thead>
                     <tr>
                         <th class="w-12 text-right">#</th>
-                        <th class="w-56">Domain</th>
-                        <th>Backlinks</th>
-                        <th>Overview</th>
-                        <th class="w-44">Category</th>
+                        <th class="w-56">
+                            <button type="button" @click="toggleSort('domain')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
+                                <span>Domain</span>
+                                <span class="text-[10px]" x-text="sortBy === 'domain' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
+                            </button>
+                        </th>
+                        <th class="w-44">
+                            <button type="button" @click="toggleSort('category')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
+                                <span>Category</span>
+                                <span class="text-[10px]" x-text="sortBy === 'category' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" @click="toggleSort('overview')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
+                                <span>Overview</span>
+                                <span class="text-[10px]" x-text="sortBy === 'overview' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" @click="toggleSort('backlinks')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
+                                <span>Backlinks</span>
+                                <span class="text-[10px]" x-text="sortBy === 'backlinks' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
+                            </button>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -144,33 +165,33 @@
 
                     <template x-for="(row, index) in paginatedResults" :key="`${row.domain}-${row.date || index}`">
                         <tr>
-                            <td class="text-right text-xs text-slate-400 tabular-nums" x-text="pageStart + index + 1"></td>
+                            <td class="text-right text-xs text-ink-muted/60 tabular-nums" x-text="pageStart + index + 1"></td>
                             <td class="font-medium text-ink whitespace-nowrap" x-text="row.domain"></td>
-                            <td class="text-xs text-ink-muted">
-                                <template x-if="row.backlinks?.exists">
-                                    <span class="break-all" x-text="row.backlinks.file_name"></span>
+                            <td class="whitespace-nowrap">
+                                <template x-if="row.backlinks?.category || row.overview?.category">
+                                    <span class="badge-category">
+                                        <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="categoryDotClass(row.backlinks?.category || row.overview?.category)"></span>
+                                        <span x-text="row.backlinks?.category || row.overview?.category"></span>
+                                    </span>
                                 </template>
-                                <template x-if="!row.backlinks?.exists">
-                                    <span class="text-slate-300">&mdash;</span>
+                                <template x-if="!(row.backlinks?.category || row.overview?.category)">
+                                    <span class="text-slate-300 dark:text-neutral-700">&mdash;</span>
                                 </template>
                             </td>
                             <td class="text-xs text-ink-muted">
                                 <template x-if="row.overview?.exists">
-                                    <span class="break-all" x-text="row.overview.file_name"></span>
+                                    <span class="break-all leading-relaxed" x-text="row.overview.file_name"></span>
                                 </template>
                                 <template x-if="!row.overview?.exists">
-                                    <span class="text-slate-300">&mdash;</span>
+                                    <span class="text-slate-300 dark:text-neutral-700">&mdash;</span>
                                 </template>
                             </td>
-                            <td class="whitespace-nowrap">
-                                <template x-if="row.backlinks?.category || row.overview?.category">
-                                    <span
-                                        :class="categoryBadgeClass(row.backlinks?.category || row.overview?.category)"
-                                        x-text="row.backlinks?.category || row.overview?.category"
-                                    ></span>
+                            <td class="text-xs text-ink-muted">
+                                <template x-if="row.backlinks?.exists">
+                                    <span class="break-all leading-relaxed" x-text="row.backlinks.file_name"></span>
                                 </template>
-                                <template x-if="!(row.backlinks?.category || row.overview?.category)">
-                                    <span class="text-slate-300">&mdash;</span>
+                                <template x-if="!row.backlinks?.exists">
+                                    <span class="text-slate-300 dark:text-neutral-700">&mdash;</span>
                                 </template>
                             </td>
                         </tr>
@@ -181,7 +202,7 @@
 
         <div
             x-show="filteredResults.length > 0"
-            class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-t border-border bg-surface-muted text-xs text-ink-muted"
+            class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-border bg-surface-muted text-xs text-ink-muted"
         >
             <div class="flex items-center gap-2">
                 <span>Show</span>
