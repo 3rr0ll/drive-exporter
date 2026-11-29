@@ -25,6 +25,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         tableCategory: '',
         sortBy: '',
         sortDir: 'asc',
+        sortOption: '',
 
         async init() {
             await this.fetchGoogleStatus();
@@ -98,6 +99,10 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
                 if (this.sortBy === 'category') return (row.backlinks?.category || row.overview?.category || '').toLowerCase();
                 if (this.sortBy === 'overview') return (row.overview?.exists ? row.overview.file_name : '').toLowerCase();
                 if (this.sortBy === 'backlinks') return (row.backlinks?.exists ? row.backlinks.file_name : '').toLowerCase();
+                if (this.sortBy === 'date') {
+                    const dates = [row.backlinks?.datetime, row.overview?.datetime].filter(Boolean).sort();
+                    return dates.length ? dates[dates.length - 1] : '';
+                }
                 return '';
             };
 
@@ -117,6 +122,20 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             } else {
                 this.sortBy = column;
                 this.sortDir = 'asc';
+            }
+            this.sortOption = `${this.sortBy}:${this.sortDir}`;
+            this.currentPage = 1;
+        },
+
+        applySortOption(value) {
+            this.sortOption = value || '';
+            if (!this.sortOption) {
+                this.sortBy = '';
+                this.sortDir = 'asc';
+            } else {
+                const [col, dir] = this.sortOption.split(':');
+                this.sortBy = col || '';
+                this.sortDir = dir === 'desc' ? 'desc' : 'asc';
             }
             this.currentPage = 1;
         },

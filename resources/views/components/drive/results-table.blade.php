@@ -40,6 +40,22 @@
                     ]"
                 />
 
+                <x-ui.select
+                    size="sm"
+                    class="w-44"
+                    x-model="sortOption"
+                    @change="applySortOption($event.detail)"
+                    :options="[
+                        '' => 'Sort: Default',
+                        'domain:asc' => 'Domain (A → Z)',
+                        'domain:desc' => 'Domain (Z → A)',
+                        'category:asc' => 'Category (A → Z)',
+                        'category:desc' => 'Category (Z → A)',
+                        'date:desc' => 'Newest date first',
+                        'date:asc' => 'Oldest date first',
+                    ]"
+                />
+
                 <span class="hidden sm:inline-block h-4 w-px bg-border mx-0.5"></span>
 
                 <button
