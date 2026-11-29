@@ -139,7 +139,7 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-14rem)]">
+        <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-12.5rem)]">
             <table class="data-table">
                 <thead>
                     <tr>
