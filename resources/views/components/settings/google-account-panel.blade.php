@@ -14,10 +14,16 @@
                 <div class="flex items-center gap-2">
                     <span class="text-sm font-medium text-ink">Google Drive API</span>
                     <template x-if="googleConnected">
-                        <span class="badge-found">Connected</span>
+                        <span class="badge-category">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span>Connected</span>
+                        </span>
                     </template>
                     <template x-if="!googleConnected">
-                        <span class="badge-missing">Not connected</span>
+                        <span class="badge-category">
+                            <span class="w-1.5 h-1.5 rounded-full bg-neutral-400 shrink-0"></span>
+                            <span>Not connected</span>
+                        </span>
                     </template>
                 </div>
 
