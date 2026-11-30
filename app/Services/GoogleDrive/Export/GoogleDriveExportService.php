@@ -55,7 +55,7 @@ class GoogleDriveExportService
                         $allSizesKnown = false;
                     } elseif ($allSizesKnown) {
                         $safeName = str_replace(['/', '\\'], '_', $fileName);
-                        $entryNameLen = strlen("{$domain}/{$fileType}/{$safeName}");
+                        $entryNameLen = strlen("{$fileType}/{$safeName}");
                         // 30 (local header) + entryNameLen + fileSize + 46 (central dir header) + entryNameLen
                         $estimatedZipSize += 76 + ($entryNameLen * 2) + $fileSize;
                     }
@@ -98,7 +98,7 @@ class GoogleDriveExportService
                 }
 
                 $safeName = str_replace(['/', '\\'], '_', $item['file_name']);
-                $zipEntryPath = "{$item['domain']}/{$item['type']}/{$safeName}";
+                $zipEntryPath = "{$item['type']}/{$safeName}";
                 $zip->addFromString($zipEntryPath, $downloaded[$item['file_id']]);
                 unset($downloaded[$item['file_id']]);
                 $added++;
@@ -159,7 +159,7 @@ class GoogleDriveExportService
                         $allSizesKnown = false;
                     } elseif ($allSizesKnown) {
                         $safeName = str_replace(['/', '\\'], '_', $fileName);
-                        $entryNameLen = strlen("{$domain}/{$fileType}/{$safeName}");
+                        $entryNameLen = strlen("{$fileType}/{$safeName}");
                         // 30 (local header) + entryNameLen + fileSize + 46 (central dir header) + entryNameLen
                         $estimatedZipSize += 76 + ($entryNameLen * 2) + $fileSize;
                     }
@@ -207,7 +207,7 @@ class GoogleDriveExportService
                     unset($downloaded[$item['file_id']]);
 
                     $safeName = str_replace(['/', '\\'], '_', $item['file_name']);
-                    $entryName = "{$item['domain']}/{$item['type']}/{$safeName}";
+                    $entryName = "{$item['type']}/{$safeName}";
                     $nameLen = strlen($entryName);
                     $size = strlen($data);
                     $crc = crc32($data);
