@@ -143,10 +143,22 @@
                     <tr>
                         <th class="w-12 text-right">#</th>
                         <th class="w-56">
-                            <button type="button" @click="toggleSort('domain')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
-                                <span>Domain</span>
-                                <span class="text-[10px]" x-text="sortBy === 'domain' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="toggleSort('domain')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
+                                    <span>Domain</span>
+                                    <span class="text-[10px]" x-text="sortBy === 'domain' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="copyDomains"
+                                    :disabled="filteredResults.length === 0"
+                                    title="Copy all matching domains"
+                                    aria-label="Copy all matching domains"
+                                    class="btn-secondary px-2 py-0.5 normal-case tracking-normal"
+                                >
+                                    Copy all
+                                </button>
+                            </div>
                         </th>
                         <th class="w-44">
                             <button type="button" @click="toggleSort('category')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">

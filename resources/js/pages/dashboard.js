@@ -269,6 +269,47 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             }
         },
 
+        async copyDomains() {
+            const domains = this.sortedResults.map((row) => row.domain);
+            if (domains.length === 0) {
+                return;
+            }
+
+            const text = domains.join('\n');
+
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const focusedElement = document.activeElement;
+                    const clipboardField = document.createElement('textarea');
+                    clipboardField.value = text;
+                    clipboardField.readOnly = true;
+                    clipboardField.style.position = 'fixed';
+                    clipboardField.style.opacity = '0';
+                    document.body.appendChild(clipboardField);
+
+                    try {
+                        clipboardField.select();
+                        if (!document.execCommand('copy')) {
+                            throw new Error('Clipboard copy failed.');
+                        }
+                    } finally {
+                        clipboardField.remove();
+                        focusedElement?.focus({ preventScroll: true });
+                    }
+                }
+
+                const label = domains.length === 1 ? 'domain' : 'domains';
+                this.$dispatch('toast', { message: `Copied ${domains.length} ${label}.` });
+            } catch {
+                this.$dispatch('toast', {
+                    message: 'Could not copy domains. Check your browser’s clipboard permissions.',
+                    type: 'error',
+                });
+            }
+        },
+
         exportZip(option = 'all') {
             if (this.exporting || this.domainCount === 0) {
                 return;
