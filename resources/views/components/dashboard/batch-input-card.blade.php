@@ -20,7 +20,7 @@
                 x-model="domainsText"
                 :disabled="loading"
                 placeholder="Enter domains separated by a new line&#10;example.com"
-                class="input-field font-mono text-xs leading-relaxed resize-y"
+                class="input-field font-mono text-xs leading-relaxed resize-none"
             ></textarea>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">

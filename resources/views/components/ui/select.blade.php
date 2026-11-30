@@ -1,5 +1,6 @@
 @props([
     'options' => [],
+    'optionsExpr' => null,
     'id' => null,
     'size' => 'md',
     'direction' => 'down',
@@ -19,7 +20,10 @@
     x-data="{
         open: false,
         value: '',
-        options: @js($options),
+        staticOptions: @js($options),
+        get options() {
+            return {{ $optionsExpr ? $optionsExpr : 'this.staticOptions' }};
+        },
         get label() {
             return this.options[String(this.value)] ?? Object.values(this.options)[0] ?? '';
         },

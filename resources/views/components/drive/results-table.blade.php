@@ -17,14 +17,7 @@
                     class="w-44"
                     x-model="tableFilter"
                     @change="currentPage = 1"
-                    :options="[
-                        'all' => 'All results',
-                        'both' => 'Backlinks & Overview',
-                        'partial' => 'Partial',
-                        'backlinks' => 'Has Backlinks',
-                        'overview' => 'Has Overview',
-                        'missing' => 'Missing',
-                    ]"
+                    options-expr="tableFilterOptions"
                 />
 
                 <x-ui.select
@@ -74,14 +67,15 @@
                 >
                     <button
                         type="button"
-                        @click="open = !open"
+                        @click="type === 'all' ? (open = !open) : exportZip(type)"
                         :disabled="exporting || results.length === 0"
-                        :aria-expanded="open"
+                        :aria-expanded="type === 'all' ? open : false"
                         class="btn-primary-inline py-1.5 px-3.5 text-xs"
                     >
                         <span x-show="!exporting" class="inline-flex items-center gap-1.5">
                             <span>Export</span>
                             <svg
+                                x-show="type === 'all'"
                                 class="w-3.5 h-3.5 transition-transform duration-150"
                                 :class="open ? 'rotate-180' : ''"
                                 xmlns="http://www.w3.org/2000/svg"
@@ -102,11 +96,12 @@
                     </button>
 
                     <div
-                        x-show="open"
+                        x-show="open && type === 'all'"
                         x-cloak
                         class="absolute right-0 top-full mt-1 z-30 w-64 bg-surface border border-border-strong rounded-sm py-1"
                     >
                         <button
+                            x-show="type === 'all'"
                             type="button"
                             @click="open = false; exportZip('all')"
                             class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -114,6 +109,7 @@
                             All files
                         </button>
                         <button
+                            x-show="type === 'all'"
                             type="button"
                             @click="open = false; exportZip('both')"
                             class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -121,6 +117,7 @@
                             Domains with Backlinks &amp; Overview only
                         </button>
                         <button
+                            x-show="type === 'all' || type === 'overview'"
                             type="button"
                             @click="open = false; exportZip('overview')"
                             class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -128,6 +125,7 @@
                             Overview only
                         </button>
                         <button
+                            x-show="type === 'all' || type === 'backlinks'"
                             type="button"
                             @click="open = false; exportZip('backlinks')"
                             class="w-full text-left px-3 py-1.5 text-xs text-ink hover:bg-surface-muted dark:hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -156,13 +154,13 @@
                                 <span class="text-[10px]" x-text="sortBy === 'category' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
                             </button>
                         </th>
-                        <th>
+                        <th x-show="type === 'all' || type === 'overview'">
                             <button type="button" @click="toggleSort('overview')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
                                 <span>Overview</span>
                                 <span class="text-[10px]" x-text="sortBy === 'overview' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
                             </button>
                         </th>
-                        <th>
+                        <th x-show="type === 'all' || type === 'backlinks'">
                             <button type="button" @click="toggleSort('backlinks')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink cursor-pointer">
                                 <span>Backlinks</span>
                                 <span class="text-[10px]" x-text="sortBy === 'backlinks' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'"></span>
@@ -173,7 +171,7 @@
                 <tbody>
                     <template x-if="filteredResults.length === 0">
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-xs text-ink-muted">
+                            <td :colspan="type === 'all' ? 5 : 4" class="py-12 text-center text-xs text-ink-muted">
                                 No matching domains found for the current filters.
                             </td>
                         </tr>
@@ -194,7 +192,7 @@
                                     <span class="text-slate-300 dark:text-neutral-700">&mdash;</span>
                                 </template>
                             </td>
-                            <td class="text-xs text-ink-muted">
+                            <td x-show="type === 'all' || type === 'overview'" class="text-xs text-ink-muted">
                                 <template x-if="row.overview?.exists">
                                     <span class="break-all leading-relaxed" x-text="row.overview.file_name"></span>
                                 </template>
@@ -202,7 +200,7 @@
                                     <span class="text-slate-300 dark:text-neutral-700">&mdash;</span>
                                 </template>
                             </td>
-                            <td class="text-xs text-ink-muted">
+                            <td x-show="type === 'all' || type === 'backlinks'" class="text-xs text-ink-muted">
                                 <template x-if="row.backlinks?.exists">
                                     <span class="break-all leading-relaxed" x-text="row.backlinks.file_name"></span>
                                 </template>

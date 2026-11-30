@@ -54,6 +54,33 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             );
         },
 
+        get tableFilterOptions() {
+            if (this.type === 'backlinks') {
+                return {
+                    all: 'All results',
+                    backlinks: 'Has Backlinks',
+                    missing: 'Missing',
+                };
+            }
+
+            if (this.type === 'overview') {
+                return {
+                    all: 'All results',
+                    overview: 'Has Overview',
+                    missing: 'Missing',
+                };
+            }
+
+            return {
+                all: 'All results',
+                both: 'Backlinks & Overview',
+                partial: 'Partial',
+                backlinks: 'Has Backlinks',
+                overview: 'Has Overview',
+                missing: 'Missing',
+            };
+        },
+
         get filteredResults() {
             const cat = this.tableCategory.trim().toLowerCase();
 
@@ -232,6 +259,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
 
                 this.results = data?.results || [];
                 this.total = data?.total ?? this.results.length;
+                this.tableFilter = 'all';
                 this.currentPage = 1;
                 this.hasSearched = true;
             } catch (err) {
