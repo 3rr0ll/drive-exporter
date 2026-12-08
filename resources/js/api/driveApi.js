@@ -10,6 +10,10 @@ export const driveApi = {
         return api.post('/google/disconnect');
     },
 
+    getCategories() {
+        return api.get('/drive/categories');
+    },
+
     search({ domains, type = 'all', status = 'all', category = null }) {
         return api.post('/drive/search', {
             domains,

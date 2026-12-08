@@ -55,6 +55,27 @@ class GoogleDriveService
         $this->searchService->sync();
     }
 
+    /**
+     * List the live category subfolder names directly under the configured root Drive folder.
+     *
+     * @return list<string>
+     */
+    public function listCategoryFolders(): array
+    {
+        $rootFolderId = (string) config('services.google_drive.root_folder_id', '');
+        if ($rootFolderId === '' || ! $this->isAuthenticated()) {
+            return [];
+        }
+
+        $query = "'".$this->client->escapeQueryValue($rootFolderId)."' in parents and mimeType = '".GoogleDriveClient::FOLDER_MIME_TYPE."' and trashed = false";
+        $folders = $this->client->listFiles($query);
+
+        return array_values(array_filter(array_map(
+            fn (array $folder): string => trim((string) ($folder['name'] ?? '')),
+            $folders,
+        )));
+    }
+
     public function searchDomains(
         array $domains,
         string $type = 'all',

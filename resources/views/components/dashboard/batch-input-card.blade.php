@@ -42,12 +42,7 @@
                     <x-ui.select
                         id="drive_category"
                         x-model="category"
-                        :options="[
-                            '' => 'All categories',
-                            'Daily Spamcheck' => 'Daily Spamcheck',
-                            'Marketplace' => 'Marketplace',
-                            'Preparing' => 'Preparing',
-                        ]"
+                        options-expr="categoryOptions"
                     />
                 </div>
             </div>

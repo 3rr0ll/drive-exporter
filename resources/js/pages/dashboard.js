@@ -10,6 +10,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         type: 'all',
         status: 'all',
         category: '',
+        categories: [],
         exportOption: 'all',
 
         loading: false,
@@ -28,7 +29,27 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
         sortOption: '',
 
         async init() {
-            await this.fetchGoogleStatus();
+            await Promise.all([
+                this.fetchGoogleStatus(),
+                this.fetchCategories(),
+            ]);
+        },
+
+        async fetchCategories() {
+            try {
+                const data = await driveApi.getCategories();
+                this.categories = Array.isArray(data?.categories) ? data.categories : [];
+            } catch {
+                this.categories = [];
+            }
+        },
+
+        get categoryOptions() {
+            const options = { '': 'All categories' };
+            for (const cat of this.categories) {
+                options[cat] = cat;
+            }
+            return options;
         },
 
         get parsedDomains() {
@@ -214,7 +235,13 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
             if (normalized.includes('spam')) return 'bg-blue-500';
             if (normalized.includes('market')) return 'bg-emerald-500';
             if (normalized.includes('prepar')) return 'bg-amber-500';
-            return 'bg-neutral-400';
+
+            const palette = ['bg-violet-500', 'bg-rose-500', 'bg-cyan-500', 'bg-indigo-500', 'bg-teal-500'];
+            let hash = 0;
+            for (let i = 0; i < normalized.length; i++) {
+                hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+            }
+            return palette[hash % palette.length];
         },
 
         async fetchGoogleStatus() {
@@ -262,6 +289,7 @@ export function dashboardPage({ googleAuthUrl = '/google/auth' } = {}) {
                 this.tableFilter = 'all';
                 this.currentPage = 1;
                 this.hasSearched = true;
+                this.fetchCategories();
             } catch (err) {
                 this.error = err.message || 'Failed to analyze domains.';
             } finally {

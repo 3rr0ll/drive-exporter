@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DriveFile;
+use App\Models\DriveSyncState;
 use App\Services\GoogleDrive\GoogleDriveService;
 use Google\Service\Exception as GoogleServiceException;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +17,46 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DriveController extends Controller
 {
     public function __construct(private readonly GoogleDriveService $driveService) {}
+
+    public function categories(): JsonResponse
+    {
+        $fromDrive = [];
+        try {
+            if ($this->driveService->isAuthenticated()) {
+                $fromDrive = $this->driveService->listCategoryFolders();
+            }
+        } catch (\Throwable) {
+            // Fall back to already-synced local categories if Drive API fails
+        }
+
+        $fromFiles = DriveFile::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->where('category', '!=', 'Root')
+            ->distinct()
+            ->pluck('category')
+            ->all();
+
+        $fromFolders = [];
+        foreach (DriveSyncState::query()->pluck('folder_map') as $folderMap) {
+            if (! is_array($folderMap)) {
+                continue;
+            }
+            foreach ($folderMap as $meta) {
+                $cat = is_array($meta) ? ($meta['category'] ?? null) : null;
+                if (is_string($cat) && $cat !== '' && $cat !== 'Root') {
+                    $fromFolders[] = $cat;
+                }
+            }
+        }
+
+        $categories = array_values(array_unique(array_merge($fromDrive, $fromFiles, $fromFolders)));
+        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return response()->json([
+            'categories' => $categories,
+        ]);
+    }
 
     public function search(Request $request): JsonResponse
     {
