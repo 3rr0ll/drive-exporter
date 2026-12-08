@@ -44,7 +44,7 @@ class GoogleDriveSearchService
         }
 
         $rootFolderId = (string) $this->rootFolderId;
-        $this->ensureSynced($rootFolderId);
+        $this->ensureSynced($rootFolderId, $category);
 
         $normalizedDomains = $this->parser->normalizeDomains($domains);
         $typesToScan = $type === 'all' ? ['backlinks', 'overview'] : [$type];
@@ -122,7 +122,7 @@ class GoogleDriveSearchService
         ];
     }
 
-    private function ensureSynced(string $rootFolderId): void
+    private function ensureSynced(string $rootFolderId, ?string $category = null): void
     {
         $state = DriveSyncState::query()->where('root_folder_id', $rootFolderId)->first();
 
@@ -132,7 +132,24 @@ class GoogleDriveSearchService
             return;
         }
 
-        $this->performIncrementalSync($state);
+        $folderMapChanged = $this->performIncrementalSync($state);
+
+        if ($folderMapChanged) {
+            $this->performFullSync($rootFolderId);
+
+            return;
+        }
+
+        if ($category !== null && trim($category) !== '') {
+            $normalizedCategory = strtolower(trim($category));
+            $hasIndexedFiles = DriveFile::query()
+                ->whereRaw('LOWER(TRIM(category)) LIKE ?', ['%'.$normalizedCategory.'%'])
+                ->exists();
+
+            if (! $hasIndexedFiles) {
+                $this->performFullSync($rootFolderId);
+            }
+        }
     }
 
     private function performFullSync(string $rootFolderId): void
@@ -185,7 +202,7 @@ class GoogleDriveSearchService
         );
     }
 
-    private function performIncrementalSync(DriveSyncState $state): void
+    private function performIncrementalSync(DriveSyncState $state): bool
     {
         $result = $this->client->listChanges((string) $state->page_token);
         $folderMap = is_array($state->folder_map) ? $state->folder_map : [];
@@ -247,6 +264,8 @@ class GoogleDriveSearchService
             'folder_map' => $folderMapChanged ? $folderMap : $state->folder_map,
             'last_synced_at' => now(),
         ]);
+
+        return $folderMapChanged;
     }
 
     private function buildDriveFileRow(array $file, array $folderMap, mixed $now): ?array

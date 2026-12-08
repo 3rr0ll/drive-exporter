@@ -25,12 +25,7 @@
                     class="w-40"
                     x-model="tableCategory"
                     @change="currentPage = 1"
-                    :options="[
-                        '' => 'All categories',
-                        'Daily Spamcheck' => 'Daily Spamcheck',
-                        'Marketplace' => 'Marketplace',
-                        'Preparing' => 'Preparing',
-                    ]"
+                    options-expr="categoryOptions"
                 />
 
                 <x-ui.select
